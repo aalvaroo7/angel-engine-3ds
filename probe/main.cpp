@@ -1,4 +1,4 @@
-#include <3ds.h>
+﻿#include <3ds.h>
 #include <citro3d.h>
 #include <cstdio>
 #include <cstring>
@@ -26,7 +26,7 @@ int main(){
     auto* a=C3D_GetAttrInfo();AttrInfo_Init(a);AttrInfo_AddLoader(a,0,GPU_FLOAT,3);AttrInfo_AddLoader(a,1,GPU_FLOAT,4);
     auto* b=C3D_GetBufInfo();BufInfo_Init(b);BufInfo_Add(b,vbo,sizeof(p::Vertex),2,0x10);
     C3D_Mtx projection;Mtx_PerspTilt(&projection,C3D_AngleFromDegrees(p::fov),C3D_AspectRatioTop,p::near_plane,p::far_plane,false);
-    auto* env=C3D_GetTexEnv(0);C3D_TexEnvInit(env);C3D_TexEnvSrc(env,C3D_Both,GPU_PRIMARY_COLOR,0,0);C3D_TexEnvFunc(env,C3D_Both,GPU_REPLACE);
+    auto* env=C3D_GetTexEnv(0);C3D_TexEnvInit(env);C3D_TexEnvSrc(env,C3D_Both,GPU_PRIMARY_COLOR,GPU_PRIMARY_COLOR,GPU_PRIMARY_COLOR);C3D_TexEnvFunc(env,C3D_Both,GPU_REPLACE);
     C3D_CullFace(GPU_CULL_NONE);C3D_DepthTest(true,GPU_GREATER,GPU_WRITE_ALL);
     p::Pose pose;static p::Mesh mesh;
     std::printf("3D HARDWARE PROBE v0.2\nSynthetic fixture - no game assets\n\nD-pad: camera / arm height\nL/R: arm left/right\nB: reset; START: exit\n\n");
@@ -45,3 +45,4 @@ int main(){
     }
     C3D_Fini();shaderProgramFree(&shader);DVLB_Free(binary);linearFree(vbo);gfxExit();return 0;
 }
+
