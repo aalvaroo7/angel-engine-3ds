@@ -26,6 +26,10 @@ Resuelta la comprobación pendiente: el perfil Old 3DS busca Newlib antes de las
 
 CI de base [50159343222](https://github.com/aalvaroo7/angel-engine-3ds/actions/runs/50159343222) correcta. Cambios locales posteriores: flechas de láser y cursor de sutura centrado sobre la escala, blanco dentro de la ventana del fixture. Sin nuevas reservas de buffers. Se mantiene C3D_FrameRate a 30 con comprobación estática del objetivo. make campaign correcto, CTest Release 5/5. Sin acceso a los fotogramas del enlace C; no se verificó fidelidad ni rendimiento en consola. Comprobar ambos indicadores en Azahar y medir cadencia en Old.
 
+### Referencia MP4 sobre aeafb34 (CI 50161906382 correcta)
+
+Muestreo parcial del MP4 aportado (640×360, 30 fps, 7792 s), no recorrido completo. 21:40 y 43:20: paciente vertical y mecanismo a la derecha. 54:08: ← ↓ ↑; 54:10 y 54:12: ↑ → → ↓ en círculos; 54:14: vista general. Sin evidencia de entradas, reglas o tiempos internos. Adaptación local: brazo lateral con guía provisional y flechas circulares en HUD inferior. La secuencia fija del fixture no cambia. Igual número de cajas y buffers, sin medir coste de dibujo. make campaign correcto. CTest Release falló al contar el eje ámbar nuevo; actualizado el recuento exacto y repetido 5/5. Pendiente comprobar oclusiones, HUD y cadencia en Azahar y Old 3DS.
+
 ## Documento de continuidad original
 
 Destino de este documento: guardar como AGENTS.md en la raíz del repositorio y utilizarlo como contexto para un agente de programación en VS Code. No contiene el código fuente completo: el repositorio y los ZIP de cada versión son la fuente del código. Este documento explica su diseño, estado, limitaciones, criterios y procedimiento de continuación.

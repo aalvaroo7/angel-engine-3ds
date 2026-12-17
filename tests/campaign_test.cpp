@@ -51,8 +51,8 @@ void check_colors(const p::Mesh& m,const c::Game& g){
         if(std::abs(color.r-expected.r)<1e-6f&&std::abs(color.g-expected.g)<1e-6f&&
            std::abs(color.b-expected.b)<1e-6f)++amber_vertices;
     }
-    // Two station lights, two arm tips and five traces per monitor on fuse failure.
-    const unsigned amber_boxes=2+(g.operating()?2:0)+(g.fuse?10:0);
+    // Two station lights, arm shaft and two tips, five traces per monitor on fuse failure.
+    const unsigned amber_boxes=2+((g.operating()||g.phase==c::Phase::Dead)?3:0)+(g.fuse?10:0);
     assert(amber_vertices==6*amber_boxes);
 }
 
@@ -74,7 +74,7 @@ void check_scenes(p::Mesh& m){
                     keys[key]=true;
                     c::build_scene(m,g);
                     // Room, visible patient with arm, three boxes per marker.
-                    const std::size_t triangles=864+(phase==P::Surgery?876+36*std::popcount(mask):0);
+                    const std::size_t triangles=864+(g.threat_active?68:0)+(phase==P::Surgery?876+36*std::popcount(mask):0);
                     assert(!m.overflow&&m.count==3*triangles&&m.count<=m.vertices.size());
                     max_tri=std::max(max_tri,m.count/3);
                     check_colors(m,g);
@@ -82,7 +82,15 @@ void check_scenes(p::Mesh& m){
             }
         }
     }
-    assert(keys.count()==512*9*8*2&&max_tri==2064);
+    assert(keys.count()==512*9*8*2&&max_tri==2132);
+    g=c::Game{};
+    const auto intro=c::scene_key(g);
+    c::build_scene(m,g);
+    assert(!m.overflow&&m.count==3*(864+68));
+    g.dispatch(C::Confirm);
+    assert(c::scene_key(g)!=intro);
+    c::build_scene(m,g);
+    assert(m.count==3*864);
     g.begin_operation();
     const auto visible=c::scene_key(g);
     g.tick(1);

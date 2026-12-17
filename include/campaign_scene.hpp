@@ -68,9 +68,40 @@ inline void oval(p::Mesh& m,p::Vec center,p::Vec radii,p::Color base){
         if(j<rings-1)triangle(m,v[j][n],v[j+1][n],v[j+1][i],color);
     }
 }
-inline constexpr auto metal=p::rgb(.48f,.57f,.59f), dark=p::rgb(.13f,.19f,.21f),
-    teal=p::rgb(.21f,.31f,.32f), panel=p::rgb(.29f,.38f,.37f), ivory=p::rgb(.78f,.76f,.64f),
-    glow=p::rgb(.31f,.83f,.65f), amber=p::rgb(.96f,.63f,.22f), red=p::rgb(.94f,.19f,.16f);
+inline constexpr auto metal=p::rgb(.37f,.28f,.18f), dark=p::rgb(.055f,.041f,.035f),
+    teal=p::rgb(.075f,.13f,.14f), panel=p::rgb(.16f,.105f,.068f), ivory=p::rgb(.98f,.85f,.60f),
+    glow=p::rgb(.24f,.94f,1.f), amber=p::rgb(.96f,.63f,.22f), red=p::rgb(.94f,.19f,.16f);
+
+// Provisional sculpt based on the hooded silhouette at 00:25. The wings
+// and nimbus are interpretive, not evidence of an encounter in the recording.
+inline void angel(p::Mesh& m,bool portrait){
+    const float x=portrait?0.f:-2.04f, s=portrait?1.f:.55f;
+    auto v=[=](float u,float y,float z){return p::Vec{x+s*u,s*y+.18f,-4.32f+s*z};};
+    const auto gold=p::rgb(.91f,.69f,.32f), bone=p::rgb(.66f,.55f,.34f);
+    for(float a:{-1.f,1.f}){
+        for(int i=0;i<6;++i){
+            const auto root=v(a*.27f,.64f-i*.11f,.02f*i);
+            const auto ridge=v(a*(1.15f-.09f*i),1.12f-.19f*i,.03f*i);
+            const auto tip=v(a*(2.03f-.18f*i),1.32f-.42f*i,-.24f);
+            triangle(m,root,ridge,tip,i%2?bone:ivory);
+            triangle(m,root,tip,v(a*(1.09f-.09f*i),.76f-.19f*i,.04f*i),metal);
+        }
+        const auto neck=v(0,.66f,.29f), hem=v(a*.69f,-1.56f,.2f);
+        const auto shoulder=v(a*.49f,.47f,.14f);
+        triangle(m,neck,shoulder,hem,bone);
+        triangle(m,neck,hem,v(a*.26f,-1.43f,.39f),metal);
+        triangle(m,neck,v(a*.26f,-1.43f,.39f),v(0,-1.54f,.45f),panel);
+        const auto crown=v(0,1.34f,.23f), brow=v(a*.31f,.97f,.38f);
+        triangle(m,crown,brow,shoulder,gold);
+        triangle(m,brow,shoulder,neck,bone);
+        triangle(m,crown,brow,neck,dark);
+    }
+    for(int i=0;i<16;++i){
+        auto ring=[&](int k,float r){float t=k*.392699082f;return v(r*std::cos(t),.97f+r*std::sin(t),-.04f);};
+        triangle(m,ring(i,.48f),ring(i,.53f),ring(i+1,.53f),gold);
+        triangle(m,ring(i,.48f),ring(i+1,.53f),ring(i+1,.48f),gold);
+    }
+}
 inline void room(p::Mesh& m,const Game& g){
     // Architectural shells, floor seams, structural ribs and practical lights.
     box(m,0,-1.72f,-5.7f,3.8f,.12f,4.0f,p::rgb(.24f,.31f,.32f));
@@ -94,10 +125,10 @@ inline void room(p::Mesh& m,const Game& g){
         // Monitor with inset screen, trace and status LEDs.
         box(m,side*2.45f,.67f,-7.3f,.77f,.56f,.22f,dark);
         box(m,side*2.45f,.71f,-7.06f,.64f,.43f,.035f,metal);
-        box(m,side*2.45f,.71f,-7.015f,.58f,.38f,.014f,p::rgb(.055f,.14f,.13f));
+        box(m,side*2.45f,.71f,-7.015f,.58f,.38f,.014f,side<0?p::rgb(.01f,.25f,.31f):p::rgb(.34f,.065f,.012f));
         for(int i=0;i<4;++i)box(m,side*2.45f,.45f+i*.17f,-6.991f,.54f,.007f,.007f,teal);
         for(int i=0;i<5;++i){const float h=(i==2?.20f:i==3?.12f:.027f);
-            box(m,side*2.45f-.42f+i*.21f,.68f,-6.975f,.032f,h,.006f,g.fuse?amber:glow);}
+            box(m,side*2.45f-.42f+i*.21f,.68f,-6.975f,.032f,h,.006f,g.fuse?amber:side<0?glow:red);}
         box(m,side*2.45f+.5f,.18f,-6.99f,.035f,.025f,.012f,g.blackout?red:glow);
     }
     // Gantry and adjustable patient station, layered panels rather than a single cube.
@@ -107,7 +138,7 @@ inline void room(p::Mesh& m,const Game& g){
     box(m,0,-1.42f,-5.8f,1.35f,.2f,.67f,dark);
     box(m,0,-1.19f,-5.8f,1.48f,.065f,.74f,metal);
     box(m,0,.26f,-5.82f,1.08f,1.49f,.13f,dark);
-    box(m,0,.26f,-5.65f,.91f,1.37f,.09f,teal);
+    box(m,0,.26f,-5.65f,.91f,1.37f,.09f,p::rgb(.64f,.60f,.48f));
     for(float side:{-1.f,1.f}){
         box(m,side*1.15f,.26f,-5.7f,.065f,1.50f,.19f,metal);
         box(m,side*1.15f,-.5f,-5.49f,.033f,.41f,.02f,amber);
@@ -132,11 +163,14 @@ inline void patient(p::Mesh& m,const Game& g){
         box(m,px,py,-5.033f,.021f,.074f,.01f,red);
     }
     const float x=(g.x-1)*.43f,y=.15f+(1-g.y)*.57f;
-    box(m,x,2.11f,-4.85f,.18f,.18f,.18f,dark);
-    box(m,x,1.70f,-4.85f,.11f,.27f,.11f,metal);
-    box(m,x,(1.43f+y)*.5f,-4.85f,.063f,(1.43f-y)*.5f,.075f,metal);
-    box(m,x,y,-4.85f,.15f,.095f,.11f,dark);
-    for(float side:{-1.f,1.f})box(m,x+side*.12f,y-.07f,-4.80f,.034f,.10f,.045f,amber);
+    // Right-hand carriage. Keep the tool outside the selected wound.
+    constexpr float rail=1.42f;
+    const float tip=x+.24f;
+    box(m,rail,.15f,-4.85f,.055f,.99f,.06f,metal);
+    box(m,rail,y,-4.85f,.17f,.16f,.12f,dark);
+    box(m,(rail+tip)*.5f,y,-4.85f,(rail-tip)*.5f,.043f,.05f,amber);
+    box(m,tip,y,-4.85f,.085f,.10f,.08f,dark);
+    for(float side:{-1.f,1.f})box(m,x+.145f,y+side*.07f,-4.80f,.055f,.019f,.04f,amber);
     // Four reticle edges surround the selected slot instead of obscuring it.
     for(float side:{-1.f,1.f}){
         box(m,x+side*.16f,y,-4.96f,.012f,.16f,.012f,glow);
@@ -150,11 +184,13 @@ inline uint32_t scene_key(const Game& g){
     uint32_t mask=0;for(unsigned i=0;i<g.wounds.size();++i)if(g.wounds[i])mask|=1u<<i;
     const bool show=g.operating()||g.phase==Phase::Dead;
     return mask|(uint32_t(g.x)<<9)|(uint32_t(g.y)<<11)|(uint32_t(show)<<13)|
-        (uint32_t(g.blackout)<<14)|(uint32_t(g.fuse)<<15)|(uint32_t(g.threat_active)<<16);
+        (uint32_t(g.blackout)<<14)|(uint32_t(g.fuse)<<15)|(uint32_t(g.threat_active)<<16)|
+        (uint32_t(g.phase==Phase::Intro)<<17);
 }
 inline void build_scene(probe::Mesh& m,const Game& g){
     m.clear();art::room(m,g);
     if(g.operating()||g.phase==Phase::Dead)art::patient(m,g);
+    if(g.phase==Phase::Intro||g.threat_active)art::angel(m,g.phase==Phase::Intro);
     // Slightly narrower camera for the campaign without changing the probe projection.
     for(std::size_t i=0;i<m.count;++i){auto& v=m.vertices[i];v.p.x*=1.24f;v.p.y*=1.24f;
         if(g.blackout){v.c.r*=.26f;v.c.g*=.26f;v.c.b*=.26f;}

@@ -65,6 +65,14 @@ void action(C2D_TextBuf tb,float x,float w,const char* label,bool alarm){
     rect(x,201,w,33,alarm?red:border);rect(x+1,202,w-2,31,panel);
     text(tb,label,x+9,210,.48f,alarm?amber:green);
 }
+void arrow(float cx,float cy,int d,u32 color){
+    constexpr int dx[]={0,1,0,-1},dy[]={-1,0,1,0};
+    const float tx=cx+10*dx[d],ty=cy+10*dy[d];
+    C2D_DrawLine(cx-9*dx[d],cy-9*dy[d],color,tx,ty,color,3,0);
+    for(int side:{-1,1})
+        C2D_DrawLine(tx,ty,color,tx-7*dx[d]+side*7*dy[d],
+                     ty-7*dy[d]+side*7*dx[d],color,3,0);
+}
 void hud(C2D_TextBuf tb,const c::Game& g,const Metrics& m,std::size_t triangles){
     C2D_TextBufClear(tb);
     rect(0,0,320,29,panel);rect(0,28,320,1,green);
@@ -103,14 +111,7 @@ void hud(C2D_TextBuf tb,const c::Game& g,const Metrics& m,std::size_t triangles)
         case c::Tool::Laser:
             text(tb,"LASER | D-PAD L/R SELECT, U/D ROTATE, A",16,90,.44f,white);
             for(int i=0;i<4;++i){const float x=17+i*72;rect(x,116,65,33,i==g.cursor?green:border);rect(x+2,118,61,29,background);
-                constexpr int dx[]={0,1,0,-1},dy[]={-1,0,1,0};
-                const int d=g.arrows[i];
-                const float cx=x+32,cy=132,tx=cx+10*dx[d],ty=cy+10*dy[d];
-                const auto color=d==0?green:amber;
-                C2D_DrawLine(cx-9*dx[d],cy-9*dy[d],color,tx,ty,color,3,0);
-                for(int side:{-1,1})
-                    C2D_DrawLine(tx,ty,color,tx-7*dx[d]+side*7*dy[d],
-                                 ty-7*dy[d]+side*7*dx[d],color,3,0);}
+                arrow(x+32,132,g.arrows[i],g.arrows[i]==0?green:amber);}
             text(tb,"Align all UP",17,147,.42f,amber);break;
         case c::Tool::Maze:{
             constexpr const char* map[]={"...#","##.#","...#",".##."};
@@ -128,8 +129,13 @@ void hud(C2D_TextBuf tb,const c::Game& g,const Metrics& m,std::size_t triangles)
             const bool hit=pulse>=c::Fixture::hit_start&&pulse<=c::Fixture::hit_end;
             rect(15+284.f*pulse/c::Fixture::pulse_ms,116,4,22,hit?white:amber);break;}
         case c::Tool::Sequence:
-            text(tb,g.sequence_show?"MEMORIZE  U  R  D  L":"REPEAT WITH D-PAD",16,95,.64f,white);
-            for(int i=0;i<4;++i)rect(16+i*70,125,62,12,i<g.progress?green:border);
+            text(tb,g.sequence_show?"MEMORIZE":"REPEAT WITH D-PAD",16,90,.5f,white);
+            for(int i=0;i<4;++i){
+                const float cx=85+50*i;
+                C2D_DrawCircleSolid(cx,133,0,18,g.sequence_show?white:i<g.progress?green:border);
+                C2D_DrawCircleSolid(cx,133,0,16,C2D_Color32(5,48,58,255));
+                if(g.sequence_show)arrow(cx,133,i,white);
+            }
             break;
         }break;
     case c::Phase::Cooldown: text(tb,"PATIENT COMPLETE",16,95,.66f,green);text(tb,"Discharge heat / A to continue",16,128,.51f,white);break;
