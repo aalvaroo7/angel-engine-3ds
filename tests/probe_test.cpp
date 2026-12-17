@@ -5,7 +5,18 @@
 namespace p=ae::probe;namespace r=ae::reference;
 int main(){
     p::Pose pose; p::Mesh mesh; static r::Frame first,second;
-    p::build(mesh,pose);assert(mesh.count==p::boxes*36);
+    // Exactly one box fits. A subsequent box must not overwrite the buffer.
+    mesh.count=p::capacity-36;
+    p::append(mesh,p::room[0]);
+    assert(!mesh.overflow&&mesh.count==p::capacity);
+    p::append(mesh,p::room[1]);
+    assert(mesh.overflow&&mesh.count==p::capacity);
+    mesh.clear();
+    mesh.count=p::capacity-33;
+    p::append(mesh,p::room[0]);
+    assert(mesh.overflow&&mesh.count==p::capacity-33);
+    assert(!mesh.can_append(3));
+    p::build(mesh,pose);assert(!mesh.overflow&&mesh.count==p::boxes*36);
     r::render(first,mesh);unsigned filled=0;for(auto d:first.depth){assert(std::isfinite(d));filled+=d>0;}assert(filled>50000);
     p::update(pose,{1,1,1,false},.1f);p::build(mesh,pose);r::render(second,mesh);
     assert(std::memcmp(first.pixels.data(),second.pixels.data(),sizeof(first.pixels))!=0);

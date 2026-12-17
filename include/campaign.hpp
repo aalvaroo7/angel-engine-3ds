@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <limits>
 
 // Diagnostic gameplay only. Evidence-backed order is separate from unverified fixture tuning.
 // All values in Fixture (counts, delays, layouts, codes) are synthetic and not original data.
@@ -48,6 +49,7 @@ struct Game {
     std::array<int,4> arrows{};
     int syringe=0, maze_x=0, maze_y=0;
     bool sequence_show=true;
+    uint16_t heat_remainder=0; // Thousandths of a heat unit, carried across frames.
     const char* notice="Diagnostic content only";
     unsigned flags() const { return route[stage].flags; }
     bool operating() const { return phase==Phase::Surgery||phase==Phase::Puzzle||phase==Phase::Cooldown; }
@@ -61,7 +63,7 @@ struct Game {
         phase=Phase::Surgery;notice="Move arm to a marked slot";
     }
     void begin_operation(){
-        patient=0;elapsed=0;heat=0;oxygen=Fixture::oxygen_ms;threat=0;
+        patient=0;elapsed=0;heat=0;heat_remainder=0;oxygen=Fixture::oxygen_ms;threat=0;
         fuse=reversed=blackout=threat_active=false;
         fuse_fired=cal_fired=power_fired=threat_fired=false;
         death=Death::None;begin_patient();
@@ -76,27 +78,61 @@ struct Game {
         arrows={0,1,2,3};sequence_show=true;phase=Phase::Puzzle;notice="Diagnostic puzzle";
     }
     void fail_puzzle(){++failures;phase=Phase::Surgery;notice="Puzzle failed; retry slot";}
+    void adjust_heat(int delta){
+        const int next=heat+delta;
+        if(next<0||next>=Fixture::heat_limit)heat_remainder=0;
+        heat=std::clamp(next,0,Fixture::heat_limit);
+    }
     void complete_puzzle(){
         if(!wounds[index()]){fail_puzzle();return;}
-        wounds[index()]=false;--wounds_left;++completed;heat=std::min(Fixture::heat_limit,heat+Fixture::heat_increment);
+        wounds[index()]=false;--wounds_left;++completed;adjust_heat(Fixture::heat_increment);
         phase=wounds_left?Phase::Surgery:Phase::Cooldown;progress=0;puzzle_ms=0;
         notice=wounds_left?"Slot treated":"Patient complete; discharge or continue";
     }
+    // The caller supplies active time only. Split at state changes, never at render
+    // boundaries: a countdown starts at the instant its fault becomes active.
     void tick(int dt){
-        dt=std::clamp(dt,0,100);if(!operating())return;
-        elapsed+=dt;
-        if(phase!=Phase::Cooldown){wake=std::max(0,wake-dt);if(!wake){die(Death::Awake);return;}}
-        heat=std::min(Fixture::heat_limit,heat+dt*Fixture::heat_rate/1000);
-        if((flags()&Fuse)&&!fuse_fired&&elapsed>=Fixture::fuse_ms){fuse_fired=fuse=true;notice="Oxygen fuse failed";}
-        if((flags()&Calibration)&&!cal_fired&&elapsed>=Fixture::calibration_ms){cal_fired=reversed=true;notice="Calibration failed";}
-        if((flags()&Power)&&!power_fired&&elapsed>=Fixture::power_ms){power_fired=blackout=true;notice="Power lost";}
-        if((flags()&Holy)&&!threat_fired&&elapsed>=Fixture::threat_trigger_ms){threat_fired=threat_active=true;threat=Fixture::threat_ms;notice="Angel warning";}
-        if(fuse){oxygen=std::max(0,oxygen-dt);if(!oxygen){die(Death::Oxygen);return;}}
-        else oxygen=std::min(Fixture::oxygen_ms,oxygen+dt);
-        if(threat_active){threat=std::max(0,threat-dt);if(!threat){die(Death::Angel);return;}}
-        if(heat>=Fixture::heat_limit&&!threat_fired){threat_fired=threat_active=true;threat=Fixture::threat_ms;notice="Heat threat";}
-        if(phase==Phase::Puzzle||phase==Phase::Cooldown){puzzle_ms+=dt;}
-        if(phase==Phase::Puzzle&&active==Tool::Sequence&&puzzle_ms>=1800)sequence_show=false;
+        if(dt<=0||!operating())return;
+        const unsigned features=flags();
+        for(;;){
+            int step=dt;
+            const auto due=[&](Feature feature,bool fired,int at){
+                if(!(features&feature)||fired)return false;
+                if(elapsed>=at)return true;
+                step=std::min(step,at-elapsed);
+                return false;
+            };
+            if(phase!=Phase::Cooldown&&!wake){die(Death::Awake);return;}
+            if(due(Fuse,fuse_fired,Fixture::fuse_ms)){fuse_fired=fuse=true;notice="Oxygen fuse failed";}
+            if(due(Calibration,cal_fired,Fixture::calibration_ms)){cal_fired=reversed=true;notice="Calibration failed";}
+            if(due(Power,power_fired,Fixture::power_ms)){power_fired=blackout=true;notice="Power lost";}
+            if(due(Holy,threat_fired,Fixture::threat_trigger_ms)){threat_fired=threat_active=true;threat=Fixture::threat_ms;notice="Angel warning";}
+            if(fuse&&!oxygen){die(Death::Oxygen);return;}
+            if(threat_active&&!threat){die(Death::Angel);return;}
+            if(heat>=Fixture::heat_limit&&!threat_fired){threat_fired=threat_active=true;threat=Fixture::threat_ms;notice="Heat threat";}
+            if(!dt)return; // Events at the exact end of the interval are visible to input.
+
+            if(phase!=Phase::Cooldown)step=std::min(step,wake);
+            if(fuse)step=std::min(step,oxygen);
+            if(threat_active)step=std::min(step,threat);
+            if(heat<Fixture::heat_limit){
+                const int remaining=(Fixture::heat_limit-heat)*1000-heat_remainder;
+                step=std::min(step,(remaining+Fixture::heat_rate-1)/Fixture::heat_rate);
+                const int gain=heat_remainder+step*Fixture::heat_rate;
+                heat_remainder=static_cast<uint16_t>(gain%1000);
+                adjust_heat(gain/1000);
+            }
+            if(phase!=Phase::Cooldown)wake-=step;
+            if(fuse)oxygen-=step;
+            else oxygen+=std::min(step,Fixture::oxygen_ms-oxygen);
+            if(threat_active)threat-=step;
+            // Cooldown can wait indefinitely, even after the last timed event.
+            constexpr int max_ms=std::numeric_limits<int>::max();
+            elapsed+=std::min(step,max_ms-elapsed);
+            if(phase==Phase::Puzzle||phase==Phase::Cooldown)puzzle_ms+=std::min(step,max_ms-puzzle_ms);
+            if(phase==Phase::Puzzle&&active==Tool::Sequence&&puzzle_ms>=1800)sequence_show=false;
+            dt-=step;
+        }
     }
     static int direction(Command c){return c>=Command::Up&&c<=Command::Left?int(c)-int(Command::Up):-1;}
     void puzzle_input(Command c){
@@ -142,7 +178,7 @@ struct Game {
         if(c==Command::HolyWater){if(threat_active&&(flags()&Holy)){threat_active=false;threat=0;notice="Threat repelled";}return;}
         if(c==Command::Anesthesia){if(phase!=Phase::Cooldown&&!blackout){wake=std::min(Fixture::wake_ms,wake+std::max(0,25000-doses*6000));doses=std::min(5,doses+1);notice="Anesthesia; tolerance increases";}return;}
         if(blackout)return;
-        if(c==Command::Discharge){if(phase==Phase::Cooldown){heat=std::max(0,heat-45000);notice="Diagnostic heat discharge";}return;}
+        if(c==Command::Discharge){if(phase==Phase::Cooldown){adjust_heat(-45000);notice="Diagnostic heat discharge";}return;}
         if(phase==Phase::Cooldown){if(c==Command::Confirm)advance();return;}
         if(reversed){if(c==Command::Up)c=Command::Down;else if(c==Command::Down)c=Command::Up;else if(c==Command::Left)c=Command::Right;else if(c==Command::Right)c=Command::Left;}
         if(phase==Phase::Puzzle){puzzle_input(c);return;}
@@ -164,7 +200,7 @@ inline void describe(const Game& g,char* out,std::size_t n){
         std::snprintf(extra,sizeof(extra),"Grid %s | left %d\nTool %s | target %s",grid,g.wounds_left,tool_names[int(g.selected)],g.wounds[g.index()]?tool_names[int(g.required(g.index()))]:"none");}
     else if(g.phase==Phase::Puzzle){switch(g.active){
         case Tool::Syringe:std::snprintf(extra,sizeof(extra),"Syringe: level %d / target 3\nUp/down adjust, A submit",g.syringe);break;
-        case Tool::Laser:std::snprintf(extra,sizeof(extra),"Laser: %d %d %d %d | slot %d\nL/R select, U/D rotate, A check",g.arrows[0],g.arrows[1],g.arrows[2],g.arrows[3],g.cursor+1);break;
+        case Tool::Laser:std::snprintf(extra,sizeof(extra),"Laser: %d %d %d %d | slot %d\nD-pad: left/right select, up/down rotate, A check",g.arrows[0],g.arrows[1],g.arrows[2],g.arrows[3],g.cursor+1);break;
         case Tool::Maze:std::snprintf(extra,sizeof(extra),"Maze (%d,%d) goal (0,3)\n...# / ##.# / ...# / .##.",g.maze_x,g.maze_y);break;
         case Tool::Sewing:std::snprintf(extra,sizeof(extra),"Sewing %d/3 | pulse %d ms\nA at 450-850 ms",g.progress,g.puzzle_ms%Fixture::pulse_ms);break;
         case Tool::Sequence:std::snprintf(extra,sizeof(extra),"Sequence: %s | %d/4\nRepeat with arrows after reveal",g.sequence_show?"U R D L":"hidden",g.progress);break;

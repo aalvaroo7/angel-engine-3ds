@@ -44,9 +44,9 @@ angel_engine_3d_probe.3dsx: angel_engine_3d_probe.elf
 # Playable diagnostic campaign: independent target until verified on ARM.
 .PHONY: campaign
 campaign: angel_engine_campaign.3dsx
-build/campaign.o: campaign/main.cpp include/campaign.hpp include/campaign_scene.hpp include/probe.hpp build/probe_shbin.h
+build/campaign.o: campaign/main.cpp include/campaign.hpp include/campaign_scene.hpp include/probe.hpp include/profiler.hpp build/probe_shbin.h
 	$(CXX) $(CXXFLAGS) -Ibuild -c $< -o $@
 angel_engine_campaign.elf: build/campaign.o
-	$(CXX) $(ARCH) -specs=3dsx.specs -Wl,--gc-sections -L$(CTRULIB)/lib $^ -lcitro3d -lctru -lm -o $@
+	$(CXX) $(ARCH) -specs=3dsx.specs -Wl,--gc-sections,-Map,build/campaign.map -L$(CTRULIB)/lib $^ -lcitro2d -lcitro3d -lctru -lm -o $@
 angel_engine_campaign.3dsx: angel_engine_campaign.elf
 	3dsxtool $< $@

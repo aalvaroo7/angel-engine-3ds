@@ -14,7 +14,9 @@ int main(){
     auto* binary=DVLB_ParseFile(reinterpret_cast<u32*>(const_cast<u8*>(probe_shbin)),probe_shbin_size);
     auto* vbo=linearAlloc(p::capacity*sizeof(p::Vertex));
     if(!target||!binary||!vbo){
-        if(vbo)linearFree(vbo); if(binary)DVLB_Free(binary); C3D_Fini();gfxExit();return 2;
+        if(vbo)linearFree(vbo);
+        if(binary)DVLB_Free(binary);
+        C3D_Fini();gfxExit();return 2;
     }
     C3D_RenderTargetSetOutput(target,GFX_TOP,GFX_LEFT,
         GX_TRANSFER_FLIP_VERT(0)|GX_TRANSFER_OUT_TILED(0)|GX_TRANSFER_RAW_COPY(0)|

@@ -27,7 +27,7 @@ constexpr Box room[] = {
     {{0,.55f,-7.95f},{1.15f,.7f,.08f},rgb(.12f,.18f,.2f)},
     {{0,.55f,-7.85f},{.95f,.48f,.03f},rgb(.25f,.55f,.52f)}
 };
-constexpr std::size_t boxes=std::size(room)+3, capacity=32*36;
+constexpr std::size_t boxes=std::size(room)+3, capacity=6912;
 constexpr float fov=65.f, near_plane=.1f, far_plane=30.f;
 struct Pose { float yaw=0, arm_x=0, arm_y=0; };
 struct Input { int look=0, horizontal=0, vertical=0; bool reset=false; };
@@ -38,9 +38,20 @@ inline void update(Pose& p,Input i,float dt) {
     p.arm_x=std::clamp(p.arm_x+std::clamp(i.horizontal,-1,1)*dt,-.85f,.85f);
     p.arm_y=std::clamp(p.arm_y+std::clamp(i.vertical,-1,1)*dt,-.4f,.7f);
 }
-struct Mesh { std::array<Vertex,capacity> vertices{}; std::size_t count=0; };
+struct Mesh {
+    std::array<Vertex,capacity> vertices{};
+    std::size_t count=0;
+    bool overflow=false;
+
+    void clear() { count=0; overflow=false; }
+    // Keep a prefix of whole primitives. A failed append invalidates this build.
+    bool can_append(std::size_t n) {
+        if(count>vertices.size() || n>vertices.size()-count) overflow=true;
+        return !overflow;
+    }
+};
 inline void append(Mesh& m,const Box& b) {
-    if(m.count+36>m.vertices.size())return;
+    if(!m.can_append(36))return;
     Vec p[8];
     for(int i=0;i<8;++i) p[i]={b.center.x+((i&1)?b.half.x:-b.half.x),
         b.center.y+((i&2)?b.half.y:-b.half.y),b.center.z+((i&4)?b.half.z:-b.half.z)};
@@ -52,7 +63,7 @@ inline void append(Mesh& m,const Box& b) {
     }
 }
 inline void build(Mesh& m,const Pose& p) {
-    m.count=0; for(auto& b:room) append(m,b);
+    m.clear(); for(auto& b:room) append(m,b);
     const auto metal=rgb(.65f,.70f,.73f);
     append(m,{{p.arm_x,1.55f,-4.8f},{.13f,.8f,.14f},metal});
     append(m,{{p.arm_x,.65f+p.arm_y*.5f,-4.8f},{.10f,.5f-p.arm_y*.5f,.12f},metal});
