@@ -1,0 +1,18 @@
+feature,evidence,implementation,remaining
+Operation route,A+B+Steam,6 checkpoint sequence,all alternatives and exact unlocking
+Terminal,E+G+Steam,fixture code 1-6,original accounts and codes and narrative
+Patient treatment,E+F,3D diagnostic patient and nine selectable slots,models layouts exact counts and arm control
+Anesthesia,E+F,declining sleep and diminishing doses,original timing and tolerance
+Syringe,Steam,fixture value matching,actual rules
+Laser,Steam,fixture arrow alignment,actual rules
+Maze,Steam+E,fixture grid,actual maps and controls
+Sewing,Steam,fixture timed presses,actual rhythm and scoring
+Sequence,E,fixture memorization task,actual identity and rules
+Fuses,A+F+Steam,oxygen fuse fault and repair,all other devices and schedules
+Calibration,A+Steam,reverse movement and repair,actual mini-game and triggers
+Power,A+Steam,power outage blocks actions and restore,crank mechanics and triggers
+Holy water,A+Steam,repel diagnostic threat,original targeting and timing
+Heat,E+Steam,heat meter and manual discharge,original cooling minigame and rates
+Death,Steam+F,awake oxygen and threat failures,original animations and conditions
+Ending,A+B,checkpoint only,original content and branches
+3DS,prior code,source target only,ARM build Azahar and hardware test CIA

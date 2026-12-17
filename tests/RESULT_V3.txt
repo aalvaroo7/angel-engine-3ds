@@ -1,0 +1,5 @@
+2026-12-17 — Linux x64, GCC 14.2, CMake Release
+ctest: 3/3 tests passed (core, probe, campaign).
+Campaign: six route milestones, 12 synthetic patients, 74 synthetic treated slots, five fixture puzzles, failure/retry, fuse/oxygen, calibration reversal, blackout, angel threat, heat, 3D scene. sizeof(Game) = 136 bytes on this host.
+Tk/Xvfb smoke test: native shared-library loaded, window opened, intro → login → surgery verified.
+Not tested: Windows DLL build, devkitARM build, GitHub Actions, Azahar, actual Old 3DS, CIA, original game fidelity.

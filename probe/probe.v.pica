@@ -1,0 +1,17 @@
+; Flat color diagnostic shader. Vertex positions arrive in camera space.
+.fvec proj[4]
+.constf unit(0.0, 1.0, 0.0, 0.0)
+.out position_out position
+.out color_out color
+.alias pos v0
+.alias col v1
+.proc main
+    mov r0.xyz, pos
+    mov r0.w, unit.yyyy
+    dp4 position_out.x, proj[0], r0
+    dp4 position_out.y, proj[1], r0
+    dp4 position_out.z, proj[2], r0
+    dp4 position_out.w, proj[3], r0
+    mov color_out, col
+    end
+.end

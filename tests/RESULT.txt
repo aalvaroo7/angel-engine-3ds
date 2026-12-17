@@ -1,0 +1,8 @@
+0.2 - Linux x86_64, GNU C++ 14.2.0, CMake Release (assertions enabled)
+PASS: ctest core and probe (2/2)
+PASS: FSM, timing, random access, malformed and missing clips
+PASS: 180 triangles, 91638 covered pixels, pose bounds/reset, depth order, near clipping
+PASS: Python/C++ ABI, movement/reset, wrong size
+PASS: Python syntax compilation (tools and viewer)
+PASS: Tk viewer started in Xvfb for 4 seconds without logged errors (timeout stopped it; no interactive verification)
+NOT RUN: Windows build, GitHub workflow, ARM/PICA200 shader build, Azahar, actual hardware, CIA, original assets/game fidelity.

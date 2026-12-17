@@ -1,0 +1,16 @@
+id,feature,evidence,confidence,missing_for_faithful_port
+M01,Mechanical arm treatment,https://store.steampowered.com/app/4173750/,official existence,Exact geometry movement constraints controls and interactions
+M02,Patient waking and time pressure,https://store.steampowered.com/app/4173750/,official existence,Timing model and wake conditions
+M03,Syringe minigame,https://steamcommunity.com/achievements/4173750,official existence,Rules inputs solution generation difficulty and feedback
+M04,Laser minigame,https://steamcommunity.com/achievements/4173750,official existence,Arrow layout transitions and success conditions
+M05,Maze minigame,https://steamcommunity.com/achievements/4173750,official existence,Map collision rules generation and controls
+M06,Suture minigame,https://steamcommunity.com/achievements/4173750,official existence,Exact rhythm hit windows and scoring
+M07,Fuses,https://steamcommunity.com/achievements/4173750,official existence,Fault scheduling and recovery interaction
+M08,Power interruptions,https://steamcommunity.com/achievements/4173750,official existence,Trigger and repair sequence
+M09,Overheat and discharge,https://steamcommunity.com/achievements/4173750,official existence,Rates thresholds and failure mechanics
+M10,Reversed controls,https://steamcommunity.com/achievements/4173750,official existence,Exact affected inputs and reset rules
+M11,Terminal passwords and accounts,https://steamcommunity.com/achievements/4173750,official existence,Authorized dialogue text account layout and complete branching
+M12,Angel escape and failure,https://steamcommunity.com/achievements/4173750,official existence,Triggers threat state transitions and recovery
+M13,Operations one through five,https://steamcommunity.com/achievements/4173750,official existence,Complete patient sequence and intermission branching
+M14,Observed later operation and ending,https://www.youtube.com/watch?v=_ASgUqSPDlo,edited playthrough description,Full unedited route and all endings
+M15,Calibration and holy water,https://www.youtube.com/watch?v=_ASgUqSPDlo,edited playthrough description,Exact interactions and rules

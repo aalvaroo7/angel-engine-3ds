@@ -1,0 +1,39 @@
+name: Validate and build probes
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-host --config Release
+      - run: ctest --test-dir build-host -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-${{ matrix.os }}
+          path: |
+            build-host/Release/ae_host.dll
+            build-host/Release/ae_campaign.dll
+            build-host/libae_host.so
+            build-host/libae_campaign.so
+            host/campaign.py
+            host/viewer.py
+  arm:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: dkp-pacman -S --needed --noconfirm 3ds-dev 3ds-libvorbisidec 3ds-libogg
+      - run: make -j2 all probe campaign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3ds-probes
+          path: |
+            angel_engine_3ds.3dsx
+            angel_engine_3d_probe.3dsx
+            angel_engine_campaign.3dsx
