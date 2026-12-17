@@ -22,6 +22,10 @@ La compilación ARM ya pasaba antes del ajuste. Se validan ahora las reservas te
 
 Resuelta la comprobación pendiente: el perfil Old 3DS busca Newlib antes de las cabeceras internas de GCC y declara los tipos y límites enteros consultados con arm-none-eabi-g++ -dM -E. VS Code terminó el análisis sin problemas en el espacio de trabajo. campaign/main.cpp pasó -fsyntax-only -nostdinc -nostdinc++ con las rutas del perfil en devkitARM. Solo cambia el editor, sin impacto en RAM/VRAM.
 
+### HUD de campaña sobre f029c1f
+
+CI de base [50159343222](https://github.com/aalvaroo7/angel-engine-3ds/actions/runs/50159343222) correcta. Cambios locales posteriores: flechas de láser y cursor de sutura centrado sobre la escala, blanco dentro de la ventana del fixture. Sin nuevas reservas de buffers. Se mantiene C3D_FrameRate a 30 con comprobación estática del objetivo. make campaign correcto, CTest Release 5/5. Sin acceso a los fotogramas del enlace C; no se verificó fidelidad ni rendimiento en consola. Comprobar ambos indicadores en Azahar y medir cadencia en Old.
+
 ## Documento de continuidad original
 
 Destino de este documento: guardar como AGENTS.md en la raíz del repositorio y utilizarlo como contexto para un agente de programación en VS Code. No contiene el código fuente completo: el repositorio y los ZIP de cada versión son la fuente del código. Este documento explica su diseño, estado, limitaciones, criterios y procedimiento de continuación.

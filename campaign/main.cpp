@@ -37,6 +37,7 @@ bool save_profile(const prof::Memory& mem,uint64_t run){
     return std::fclose(out)==0&&ok;
 }
 constexpr float target_fps=30.f;
+static_assert(target_fps>0 && target_fps<=30.f);
 constexpr unsigned mib=1024u*1024u;
 const u32 background=C2D_Color32(9,17,18,255), panel=C2D_Color32(21,35,36,255),
     border=C2D_Color32(47,73,71,255), white=C2D_Color32(226,235,220,255),
@@ -102,7 +103,14 @@ void hud(C2D_TextBuf tb,const c::Game& g,const Metrics& m,std::size_t triangles)
         case c::Tool::Laser:
             text(tb,"LASER | D-PAD L/R SELECT, U/D ROTATE, A",16,90,.44f,white);
             for(int i=0;i<4;++i){const float x=17+i*72;rect(x,116,65,33,i==g.cursor?green:border);rect(x+2,118,61,29,background);
-                constexpr const char* dir[]={"UP","RIGHT","DOWN","LEFT"};text(tb,dir[g.arrows[i]],x+8,124,.48f,white);}
+                constexpr int dx[]={0,1,0,-1},dy[]={-1,0,1,0};
+                const int d=g.arrows[i];
+                const float cx=x+32,cy=132,tx=cx+10*dx[d],ty=cy+10*dy[d];
+                const auto color=d==0?green:amber;
+                C2D_DrawLine(cx-9*dx[d],cy-9*dy[d],color,tx,ty,color,3,0);
+                for(int side:{-1,1})
+                    C2D_DrawLine(tx,ty,color,tx-7*dx[d]+side*7*dy[d],
+                                 ty-7*dy[d]+side*7*dx[d],color,3,0);}
             text(tb,"Align all UP",17,147,.42f,amber);break;
         case c::Tool::Maze:{
             constexpr const char* map[]={"...#","##.#","...#",".##."};
@@ -116,7 +124,9 @@ void hud(C2D_TextBuf tb,const c::Game& g,const Metrics& m,std::size_t triangles)
             text(tb,line,16,92,.5f,white);rect(17,119,284,16,border);
             rect(17+284.f*c::Fixture::hit_start/c::Fixture::pulse_ms,119,
                 284.f*(c::Fixture::hit_end-c::Fixture::hit_start)/c::Fixture::pulse_ms,16,green);
-            rect(17+280.f*(g.puzzle_ms%c::Fixture::pulse_ms)/c::Fixture::pulse_ms,116,4,22,white);break;}
+            const auto pulse=g.puzzle_ms%c::Fixture::pulse_ms;
+            const bool hit=pulse>=c::Fixture::hit_start&&pulse<=c::Fixture::hit_end;
+            rect(15+284.f*pulse/c::Fixture::pulse_ms,116,4,22,hit?white:amber);break;}
         case c::Tool::Sequence:
             text(tb,g.sequence_show?"MEMORIZE  U  R  D  L":"REPEAT WITH D-PAD",16,95,.64f,white);
             for(int i=0;i<4;++i)rect(16+i*70,125,62,12,i<g.progress?green:border);
