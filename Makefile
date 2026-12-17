@@ -44,6 +44,15 @@ angel_engine_3d_probe.3dsx: angel_engine_3d_probe.elf
 # Playable diagnostic campaign: independent target until verified on ARM.
 .PHONY: campaign
 campaign: angel_engine_campaign.3dsx
+# Mirror the container headers for Windows IntelliSense only.
+.PHONY: editor-headers
+editor-headers: build/probe_shbin.h
+	mkdir -p build-sdk/ctru build-sdk/portlibs build-sdk/newlib build-sdk/gcc build-sdk/fixed
+	cp -Rn $(CTRULIB)/include/. build-sdk/ctru/
+	cp -Rn $(PORTLIB)/include/. build-sdk/portlibs/
+	cp -Rn $(DEVKITARM)/arm-none-eabi/include/. build-sdk/newlib/
+	cp -Rn $(DEVKITARM)/lib/gcc/arm-none-eabi/16.1.0/include/. build-sdk/gcc/
+	cp -Rn $(DEVKITARM)/lib/gcc/arm-none-eabi/16.1.0/include-fixed/. build-sdk/fixed/
 build/campaign.o: campaign/main.cpp include/campaign.hpp include/campaign_scene.hpp include/probe.hpp include/profiler.hpp build/probe_shbin.h
 	$(CXX) $(CXXFLAGS) -Ibuild -c $< -o $@
 angel_engine_campaign.elf: build/campaign.o

@@ -1,4 +1,6 @@
-# Angel Engine / Old 3DS — v0.3 diagnostic campaign (unofficial)
+# Angel Engine / Old 3DS — v0.4.1 de diagnóstico (no oficial)
+
+La campaña usa una sala 3D procedural y un panel táctil Citro2D. [Resultados, capturas y mediciones](docs/V04_VISUAL.md). En Azahar abre `angel_engine_campaign.3dsx`. Con el perfil de teclado probado, pulsa A, T y A para abrir la primera operación. M equivale a START.
 
 **Objetivo aprobado:** port nativo 3D del videojuego completo de Steam, no demake. Old 3DS, pruebas inicialmente en PC, publicación futura en GitHub. No se dispone de archivos originales. Esta entrega **no es el juego original ni un port fiel completo**: implementa un prototipo jugable de principio a fin por los seis hitos identificados de dos longplays, con datos de prueba explícitos. El núcleo de campaña y escena 3D son compartidos entre PC y un nuevo target 3DS. Los archivos multimedia y sondas de v0.2 se conservan, independientes.
 
@@ -19,7 +21,7 @@ ctest --test-dir build-host -C Release --output-on-failure
 py -3 host/campaign.py build-host/Release/ae_campaign.dll
 ```
 
-El visor ejecuta C++ nativo y una UI Python/Tk, no es un emulador. No se entrega un ejecutable Windows precompilado; la compilación Windows no se ha probado aquí. La CI incluye la DLL y el script si el job finaliza correctamente. En Linux:
+El visor ejecuta C++ nativo y una UI Python/Tk, no es un emulador. No se entrega un ejecutable Windows precompilado; la compilación de Windows pasó las pruebas locales. La CI incluye la DLL y el script si el job finaliza correctamente. En Linux:
 
 ```sh
 cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
@@ -57,12 +59,12 @@ Con devkitARM, libctru, Citro3D, Citro2D, picasso y portlibs (ver docs/README_V0
 make -j2 campaign
 ```
 
-Produce `angel_engine_campaign.3dsx` si compila correctamente. La campaña usa GPU 3D en pantalla superior y consola inferior con tres zonas táctiles. Conserva los otros targets `make all` (vídeo/audio) y `make probe` (sonda 3D). El target de campaña **no** integra aún el runtime de vídeo/audio. No se ha compilado para ARM ni ejecutado en Azahar/Old 3DS. El CIA sigue pendiente; no se han inventado title ID, icono ni metadatos de empaquetado. GitHub Actions intenta compilar los tres targets; no se ha ejecutado en GitHub aquí.
+Produce `angel_engine_campaign.3dsx`. Los otros targets son `make all` (vídeo/audio) y `make probe` (sonda 3D). Los tres compilan localmente en ARM. Faltan la integración multimedia, la validación en consola y el CIA.
 
 ## Diseño e investigación
 
 - `include/campaign.hpp`: tabla de hitos, máquina de estados, perfil Fixture y cinco puzles diagnósticos; estado fijo de 136 bytes medido en Linux x64; sin asignación dinámica en el núcleo.
-- `include/campaign_scene.hpp`: escena y brazo de prueba 3D, capacidad acotada a 32 cajas.
+- `include/campaign_scene.hpp` construye la escena y el brazo con un límite de 2304 triángulos.
 - `host/campaign_bridge.cpp`, `host/campaign.py`: interfaz C y visor interactivo.
 - `campaign/main.cpp`: backend PICA200 basado en la sonda de v0.2.
 - `tests/campaign_test.cpp`: recorrido automatizado, cinco puzles, fallos, recuperación y geometría.
@@ -72,4 +74,4 @@ Produce `angel_engine_campaign.3dsx` si compila correctamente. La campaña usa G
 
 ## Estado y publicación
 
-Se conoce el orden de seis hitos de los longplays, no el número total de rutas/operaciones alternativas del original. No hay activos originales, narrativa íntegra, reglas exactas ni desenlace reproducido. La fase final sólo indica el checkpoint alcanzado. Los 12 pacientes y 74 lesiones de prueba no son datos del original. No se ha asignado licencia ni se ha publicado el proyecto. El ZIP contiene código y geometría propios de prueba y referencias a fuentes públicas, no archivos comerciales. Antes de publicar un port que incorpore recursos originales debe confirmarse el permiso o un mecanismo de importación legítimo y revisar la licencia del código.
+Se conoce el orden de seis hitos de los longplays, no el número total de rutas/operaciones alternativas del original. No hay activos originales, narrativa íntegra, reglas exactas ni desenlace reproducido. La fase final sólo indica el checkpoint alcanzado. Los 12 pacientes y 74 lesiones de prueba no son datos del original. El repositorio está en GitHub y sigue pendiente la licencia. El ZIP contiene código y geometría propios de prueba y referencias a fuentes públicas, no archivos comerciales. Antes de publicar un port que incorpore recursos originales debe confirmarse el permiso o un mecanismo de importación legítimo y revisar la licencia del código.

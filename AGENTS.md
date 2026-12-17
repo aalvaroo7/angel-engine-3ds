@@ -3,8 +3,27 @@ Angel Engine 3DS — instrucciones de desarrollo y continuidad
 Repositorio: https://github.com/aalvaroo7/angel-engine-3ds
 Propietario: aalvaroo7
 Ruta local utilizada: C:\Users\alvar\VsCode\angel_engine_3ds_v0.3
-Versión estable compilada: v0.3 + corrección Citro3D.
-Última actualización entregada: v0.4 Visual & Performance Update (parche local, no confirmada en GitHub ni en ARM).
+## Estado actual al 17 de diciembre de 2026
+
+Este bloque actualiza la cronología y las instrucciones históricas que siguen. El ZIP v0.4 de Descargas ya se aplicó sobre 569ca0c. No volver a extraerlo. La rama main avanzó a 4e12d28 durante la sesión. La [ejecución 50093299296](https://github.com/aalvaroo7/angel-engine-3ds/actions/runs/50093299296) compiló ARM, falló en Ubuntu y canceló Windows. La última CI completa correcta sigue siendo 50036754756. El agente no hizo commit ni push.
+
+- La v0.4.1 local añade en campaign/main.cpp una sola malla en RAM lineal, muestreo HID tras la espera, reloj monotónico con reinicio por APT, resumen por fase y escritura del CSV al salir. El perfilador es parcial. El mapa ARM está en build/campaign.map.
+- GCC 15.2 detectó posibles índices 6913 y 6914 al probar una malla llena. En include/campaign_scene.hpp se comprueban tres plazas antes de escribir y se actualiza count al final. Se mantienen los avisos como errores y la prueba de desbordamiento.
+- El avance del fixture salta entre eventos y conserva la fracción de calor. Se probaron 30 y 60 FPS, intervalos irregulares, averías, muerte y ventanas de puzles. La malla conserva 6912 vértices. Se probaron 73728 combinaciones con máximo de 2064 triángulos. La geometría y los parámetros siguen siendo sintéticos.
+- Windows MSVC y Linux GCC 12.2 pasaron CTest 5/5. GCC 15.2 pasó los cinco tests compilados directamente con -O3 -Werror. Compilados all, probe y campaign con devkitARM r68. Ver [pruebas y memoria](docs/V04_VISUAL.md).
+- Azahar 2127.1.1 en modo Old, CPU y velocidad 100 %, nativo 1×. Se observaron inicio y cirugía con el parche v0.4 y el inicio de la v0.4.1. Pulsaciones automatizadas muy cortas no siempre se registraron. Se vio el paciente tras entrada manual. No extrapolar tiempos a hardware.
+- Siguiente paso local, salir con START y verificar profile-v041.csv en SD, repetir con cirugía y suspensión en Old 3DS y medir RAM total. Pendientes CI del cambio local con autorización de publicación, pruebas prolongadas, referencias y permisos para arte final. No modificar controles, mecánicas, heaps ni metadatos de CIA por defecto.
+
+### Revisión posterior de campaign/main.cpp
+
+La compilación ARM ya pasaba antes del ajuste. Se validan ahora las reservas temporales antes de liberarlas y el programa de vértices antes de buscar proj. make -B campaign correcto, sin cambios de BSS ni de buffers. No se repitió Azahar con este binario. VS Code dispone de perfiles Old 3DS y Host en .vscode/c_cpp_properties.json. Ejecutar make editor-headers en devkitARM r68 para preparar build-sdk y build/probe_shbin.h. Las rutas se verificaron en disco, falta confirmar el panel Problemas. Una consulta vacía de ruta en la primera generación causó una copia parcial del contenedor en build-sdk/gcc. Se detuvo, se limpió el directorio y se regeneró con rutas explícitas. La copia omite archivos existentes, usar una carpeta nueva si cambia la versión del SDK.
+
+### Verificación de IntelliSense (17 de diciembre)
+
+Resuelta la comprobación pendiente: el perfil Old 3DS busca Newlib antes de las cabeceras internas de GCC y declara los tipos y límites enteros consultados con arm-none-eabi-g++ -dM -E. VS Code terminó el análisis sin problemas en el espacio de trabajo. campaign/main.cpp pasó -fsyntax-only -nostdinc -nostdinc++ con las rutas del perfil en devkitARM. Solo cambia el editor, sin impacto en RAM/VRAM.
+
+## Documento de continuidad original
+
 Destino de este documento: guardar como AGENTS.md en la raíz del repositorio y utilizarlo como contexto para un agente de programación en VS Code. No contiene el código fuente completo: el repositorio y los ZIP de cada versión son la fuente del código. Este documento explica su diseño, estado, limitaciones, criterios y procedimiento de continuación.
 1. Misión e instrucciones para el agente
 Actúa como ingeniero de software senior especializado en ingeniería inversa multimedia, sistemas embebidos, C++20, GPU PICA200 y homebrew para Nintendo 3DS (devkitARM, libctru, citro3d, citro2d, ndsp, tex3ds, picasso). El objetivo es una reimplementación nativa, 3D y fiel de la versión comercial completa de Angel Engine para Old Nintendo 3DS, con un CIA instalable al final. No es un demake 2D/2.5D ni un proyecto basado únicamente en la serie web de terror analógico. No se intenta ejecutar Unity directamente en la consola.

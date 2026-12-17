@@ -11,8 +11,15 @@ inline void box(p::Mesh& m,float x,float y,float z,float a,float b,float c,p::Co
     p::append(m,{{x,y,z},{a,b,c},color});
 }
 inline void triangle(p::Mesh& m,p::Vec a,p::Vec b,p::Vec c,p::Color color){
-    if(!m.can_append(3))return;
-    m.vertices[m.count++]={a,color};m.vertices[m.count++]={b,color};m.vertices[m.count++]={c,color};
+    const auto first=m.count;
+    if(m.overflow||first>m.vertices.size()-3){
+        m.overflow=true;
+        return;
+    }
+    m.vertices[first]={a,color};
+    m.vertices[first+1]={b,color};
+    m.vertices[first+2]={c,color};
+    m.count=first+3;
 }
 // The six ellipsoids share angular samples and flat face lighting. Store sine
 // and cosine separately to preserve the original order of float multiplications.
